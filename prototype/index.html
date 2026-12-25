@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IdleArc — демо-интерфейс</title>
+  <title>IdleArc — личный кабинет</title>
   <style>
     :root {
       color-scheme: dark;
@@ -17,10 +17,9 @@
       --purple-2: #7c5ce7;
       --gold: #f3c969;
       --green: #6ee7b7;
-      --danger: #fda4af;
+      --red: #fda4af;
       --shadow: 0 18px 50px rgba(0, 0, 0, .24);
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -33,40 +32,25 @@
         var(--bg);
     }
     button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
     button { cursor: pointer; }
-    button:focus-visible, input:focus-visible {
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
       outline: 2px solid var(--purple);
       outline-offset: 3px;
     }
     [hidden] { display: none !important; }
-
-    .app {
-      display: grid;
-      grid-template-columns: 246px minmax(0, 1fr);
-      min-height: 100vh;
-    }
+    .app { display: grid; grid-template-columns: 246px minmax(0, 1fr); min-height: 100vh; }
     .sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      padding: 28px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 34px;
-      background: rgba(10, 14, 23, .88);
-      border-right: 1px solid var(--line);
+      position: sticky; top: 0; height: 100vh; padding: 28px 18px;
+      display: flex; flex-direction: column; gap: 34px;
+      background: rgba(10, 14, 23, .88); border-right: 1px solid var(--line);
       backdrop-filter: blur(18px);
     }
     .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
     .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border-radius: 13px;
-      color: #fff;
-      font-weight: 800;
-      letter-spacing: -.05em;
+      width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px;
+      color: #fff; font-weight: 800; letter-spacing: -.05em;
       background: linear-gradient(135deg, var(--purple), var(--purple-2));
       box-shadow: 0 8px 24px rgba(124, 92, 231, .35);
     }
@@ -74,29 +58,20 @@
     .brand span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
     .nav { display: grid; gap: 7px; }
     .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 13px;
-      color: var(--muted);
-      text-align: left;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      background: transparent;
-      transition: .2s ease;
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 13px;
+      color: var(--muted); text-align: left; border: 1px solid transparent; border-radius: 12px;
+      background: transparent; transition: .2s ease;
     }
     .nav-item:hover { color: var(--text); background: rgba(167, 139, 250, .07); }
     .nav-item.active {
-      color: #fff;
-      border-color: rgba(167, 139, 250, .28);
+      color: #fff; border-color: rgba(167, 139, 250, .28);
       background: linear-gradient(90deg, rgba(167, 139, 250, .18), rgba(167, 139, 250, .05));
     }
     .nav-icon { width: 20px; text-align: center; font-size: 17px; }
     .sidebar-foot { margin-top: auto; padding: 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .sidebar-foot small { color: #6f7f96; }
-    .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(110, 231, 183, .7); }
-
+    .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #64748b; }
+    .status-dot.connected { background: var(--green); box-shadow: 0 0 12px rgba(110, 231, 183, .7); }
     .main { width: 100%; max-width: 1440px; margin: 0 auto; padding: 38px 42px 54px; }
     .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 26px; }
     .eyebrow { margin: 0 0 8px; color: var(--purple); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
@@ -105,133 +80,91 @@
     h2 { margin-bottom: 8px; font-size: 19px; letter-spacing: -.02em; }
     h3 { margin-bottom: 7px; font-size: 15px; }
     .subtitle { margin: 0; color: var(--muted); line-height: 1.6; }
-    .demo-badge, .pill {
-      display: inline-flex;
-      align-items: center;
-      width: fit-content;
-      padding: 6px 10px;
-      border: 1px solid rgba(243, 201, 105, .25);
-      border-radius: 999px;
-      color: var(--gold);
-      background: rgba(243, 201, 105, .08);
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+    .badge, .pill {
+      display: inline-flex; align-items: center; width: fit-content; padding: 6px 10px;
+      border: 1px solid rgba(167, 139, 250, .25); border-radius: 999px;
+      color: var(--purple); background: rgba(167, 139, 250, .08);
+      font-size: 11px; font-weight: 700; white-space: nowrap;
     }
+    .badge.connected { color: var(--green); border-color: rgba(110, 231, 183, .25); background: rgba(110, 231, 183, .08); }
     .card {
-      border: 1px solid var(--line);
-      border-radius: 19px;
+      border: 1px solid var(--line); border-radius: 19px;
       background: linear-gradient(145deg, rgba(24, 34, 51, .94), rgba(18, 25, 37, .96));
       box-shadow: var(--shadow);
     }
     .card-pad { padding: 23px; }
     .hero {
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 20px;
-      padding: 25px;
+      position: relative; overflow: hidden; margin-bottom: 20px; padding: 25px;
       background:
         radial-gradient(circle at 95% 0%, rgba(167, 139, 250, .19), transparent 18rem),
         linear-gradient(145deg, rgba(24, 34, 51, .98), rgba(18, 25, 37, .98));
     }
-    .hero::after {
-      content: "IA";
-      position: absolute;
-      right: 24px;
-      bottom: -38px;
-      color: rgba(167, 139, 250, .055);
-      font-size: 150px;
-      font-weight: 900;
-      line-height: 1;
-      pointer-events: none;
-    }
     .hero > * { position: relative; z-index: 1; }
     .hero h2 { font-size: 22px; }
-    .hero p { max-width: 600px; color: var(--muted); line-height: 1.6; }
-    .connect-form { max-width: 690px; margin-top: 20px; }
+    .hero p { max-width: 720px; color: var(--muted); line-height: 1.6; }
+    .connect-form { max-width: 760px; margin-top: 20px; }
     .connect-form label { display: block; margin-bottom: 8px; color: #d9e0ed; font-size: 13px; font-weight: 700; }
     .input-row { display: flex; gap: 10px; }
     .input-row input {
-      min-width: 0;
-      flex: 1;
-      padding: 12px 14px;
-      color: var(--text);
-      border: 1px solid #34425a;
-      border-radius: 11px;
-      background: #0d1420;
+      min-width: 0; flex: 1; padding: 12px 14px; color: var(--text);
+      border: 1px solid #34425a; border-radius: 11px; background: #0d1420;
     }
     .input-row input::placeholder { color: #687890; }
-    .primary, .secondary {
-      padding: 11px 17px;
-      border-radius: 11px;
-      font-weight: 800;
+    .primary, .secondary, .link-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 17px; border-radius: 11px; font-weight: 800; text-decoration: none;
       transition: .2s ease;
     }
     .primary { color: #fff; border: 1px solid #9b82f5; background: linear-gradient(135deg, var(--purple-2), #6547c7); }
     .primary:hover { transform: translateY(-1px); filter: brightness(1.1); }
-    .secondary { color: #e5e9f2; border: 1px solid #34425a; background: #172233; }
-    .secondary:hover { border-color: var(--purple); }
+    .secondary, .link-button { color: #e5e9f2; border: 1px solid #34425a; background: #172233; }
+    .secondary:hover, .link-button:hover { border-color: var(--purple); }
     .hint { margin: 10px 0 0; color: #8190a7; font-size: 12px; line-height: 1.5; }
-
+    .status { margin-top: 14px; padding: 12px 14px; border-radius: 11px; font-size: 13px; line-height: 1.5; display: none; }
+    .status.visible { display: block; }
+    .status.success { color: var(--green); border: 1px solid rgba(110, 231, 183, .25); background: rgba(110, 231, 183, .07); }
+    .status.error { color: var(--red); border: 1px solid rgba(253, 164, 175, .25); background: rgba(253, 164, 175, .07); }
+    .status.info { color: #c6bdf5; border: 1px solid rgba(167, 139, 250, .22); background: rgba(167, 139, 250, .07); }
     .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
     .stat { padding: 18px; }
     .stat-label { color: var(--muted); font-size: 12px; }
-    .stat-value { margin: 9px 0 5px; font-size: 25px; font-weight: 800; letter-spacing: -.04em; }
+    .stat-value { margin: 9px 0 5px; font-size: 25px; font-weight: 800; letter-spacing: -.04em; overflow-wrap: anywhere; }
     .stat-note { color: #718199; font-size: 11px; }
     .columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 20px; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; flex-wrap: wrap; }
     .section-head p { margin: 0; color: var(--muted); font-size: 12px; }
-    .steps { display: grid; gap: 10px; }
-    .step { display: flex; align-items: center; gap: 13px; padding: 13px; border: 1px solid #26344a; border-radius: 13px; background: rgba(11, 16, 25, .35); }
-    .step-number { width: 29px; height: 29px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; color: var(--purple); background: rgba(167, 139, 250, .13); font-weight: 800; }
-    .step-text { min-width: 0; flex: 1; }
-    .step-text strong { display: block; margin-bottom: 4px; font-size: 13px; }
-    .step-text span { color: var(--muted); font-size: 12px; }
-    .step .pill { font-size: 10px; }
-    .security { align-self: start; }
-    .security-icon { width: 39px; height: 39px; display: grid; place-items: center; margin-bottom: 17px; border-radius: 12px; color: var(--green); background: rgba(110, 231, 183, .1); font-size: 20px; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .empty { color: var(--muted); line-height: 1.65; }
     .security p { color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .security ul { margin: 16px 0 0; padding-left: 18px; color: #b5c0d1; font-size: 12px; line-height: 1.8; }
-
-    .page-intro { margin-bottom: 22px; }
+    .security ul { margin: 16px 0; padding-left: 18px; color: #b5c0d1; font-size: 12px; line-height: 1.8; }
+    .security .link-button { margin-top: 8px; }
+    details.card { margin-top: 20px; padding: 18px 23px; }
+    summary { cursor: pointer; font-weight: 800; }
+    pre {
+      max-height: 480px; overflow: auto; margin: 18px 0 0; padding: 15px;
+      color: #d7e0ef; background: #0b111c; border: 1px solid var(--line); border-radius: 12px;
+      font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 560px; }
-    th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #26344a; font-size: 13px; }
+    th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #26344a; font-size: 13px; vertical-align: top; }
     th { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
     td strong { display: block; margin-bottom: 4px; }
     td small { color: var(--muted); }
-    .item-icon { width: 35px; height: 35px; display: grid; place-items: center; margin-right: 10px; border-radius: 10px; color: var(--gold); background: rgba(243, 201, 105, .1); }
-    .item-name { display: flex; align-items: center; }
     .muted { color: var(--muted); }
     .gold { color: var(--gold); }
     .green { color: var(--green); }
-    .action-list { display: grid; gap: 13px; }
-    .action-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px; border: 1px solid #2b3850; border-radius: 14px; background: rgba(11, 16, 25, .35); }
-    .action-row p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .action-row .secondary { flex: 0 0 auto; }
+    .pagination { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .pagination span { color: var(--muted); font-size: 13px; }
     .notice { margin-top: 20px; padding: 15px 17px; border: 1px solid rgba(167, 139, 250, .22); border-radius: 13px; color: #c6bdf5; background: rgba(167, 139, 250, .07); font-size: 13px; line-height: 1.6; }
+    .footer { margin-top: 25px; color: #64748b; font-size: 11px; text-align: center; line-height: 1.6; }
     .toast {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 10;
-      max-width: min(390px, calc(100vw - 48px));
-      padding: 14px 17px;
-      color: #fff;
-      border: 1px solid #4b3d83;
-      border-radius: 13px;
-      background: #211b38;
-      box-shadow: var(--shadow);
-      font-size: 13px;
-      line-height: 1.5;
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: .2s ease;
+      position: fixed; right: 24px; bottom: 24px; z-index: 10; max-width: min(390px, calc(100vw - 48px));
+      padding: 14px 17px; color: #fff; border: 1px solid #4b3d83; border-radius: 13px;
+      background: #211b38; box-shadow: var(--shadow); font-size: 13px; line-height: 1.5;
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
-    .footer { margin-top: 25px; color: #64748b; font-size: 11px; text-align: center; }
-
     @media (max-width: 1050px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .columns { grid-template-columns: 1fr; }
@@ -245,12 +178,10 @@
       .main { padding: 25px 18px 38px; }
       .topbar { flex-direction: column; }
       .input-row { flex-direction: column; }
-      .action-row { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 430px) {
       .stats { grid-template-columns: 1fr; }
       .card-pad, .hero { padding: 18px; }
-      .step { align-items: flex-start; flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -259,7 +190,7 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">IA</div>
-        <div><strong>IDLEARC</strong><span>SEASON 3 · DEMO</span></div>
+        <div><strong>IDLEARC</strong><span>SEASON 3</span></div>
       </div>
       <nav class="nav" aria-label="Основная навигация">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span>Обзор</button>
@@ -267,118 +198,364 @@
         <button class="nav-item" data-view="forge"><span class="nav-icon">⚒</span>Кузница</button>
         <button class="nav-item" data-view="actions"><span class="nav-icon">✓</span>Действия</button>
       </nav>
-      <div class="sidebar-foot"><span class="status-dot"></span>Локальный макет<br><small>Нет связи с API</small></div>
+      <div class="sidebar-foot"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Аккаунт не подключён</span><br><small>Данные запрашиваются у idlearc.com</small></div>
     </aside>
 
     <main class="main">
       <section class="view" id="view-overview">
         <header class="topbar">
-          <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Обзор аккаунта</h1><p class="subtitle">Пример того, как будет выглядеть ваш прогресс и следующие шаги.</p></div>
-          <span class="demo-badge">Демо-данные</span>
+          <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Обзор аккаунта</h1><p class="subtitle">Реальные данные вашего аккаунта IdleArc.</p></div>
+          <span class="badge" id="account-badge">Не подключён</span>
         </header>
 
         <section class="card hero">
-          <h2>Подключите свой аккаунт</h2>
-          <p>В будущем здесь будет безопасное подключение к IdleArc. Сейчас это только визуальный макет.</p>
+          <h2>Подключение к IdleArc</h2>
+          <p>Вставьте токен доступа. Можно вставить только сам токен или JSON-ответ с полем <strong>token</strong>.</p>
           <form class="connect-form" id="connect-form">
             <label for="token">Токен IdleArc</label>
             <div class="input-row">
-              <input id="token" type="password" placeholder="Вставьте токен здесь" autocomplete="off" spellcheck="false">
-              <button class="primary" type="submit">Подключить</button>
+              <input id="token" type="password" placeholder="Вставьте токен здесь" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="primary" id="connect-button" type="submit">Подключить</button>
             </div>
-            <p class="hint">Поле не сохраняет и не отправляет введённое значение.</p>
+            <p class="hint">Токен передаётся только в заголовке Authorization при запросе к idlearc.com. Он не сохраняется в localStorage и не попадает в URL.</p>
           </form>
+          <div class="status" id="auth-status" role="status" aria-live="polite"></div>
         </section>
 
-        <section class="stats" aria-label="Пример статистики">
-          <div class="card stat"><div class="stat-label">Персонаж</div><div class="stat-value">Демо-герой</div><div class="stat-note">пример профиля</div></div>
-          <div class="card stat"><div class="stat-label">Уровень</div><div class="stat-value">42</div><div class="stat-note">вымышленное значение</div></div>
-          <div class="card stat"><div class="stat-label">Мастерство</div><div class="stat-value">55</div><div class="stat-note">вымышленное значение</div></div>
-          <div class="card stat"><div class="stat-label">Аркстоун</div><div class="stat-value gold">1 250</div><div class="stat-note">вымышленное значение</div></div>
+        <section class="stats" aria-label="Данные аккаунта">
+          <div class="card stat"><div class="stat-label">Персонаж</div><div class="stat-value" id="stat-character">—</div><div class="stat-note">данные dashboard</div></div>
+          <div class="card stat"><div class="stat-label">Уровень</div><div class="stat-value" id="stat-level">—</div><div class="stat-note">данные dashboard</div></div>
+          <div class="card stat"><div class="stat-label">Мастерство</div><div class="stat-value" id="stat-ml">—</div><div class="stat-note">данные dashboard</div></div>
+          <div class="card stat"><div class="stat-label">Аркстоун</div><div class="stat-value gold" id="stat-arcstone">—</div><div class="stat-note">данные dashboard</div></div>
         </section>
 
         <div class="columns">
           <section class="card card-pad">
-            <div class="section-head"><div><h2>Что сделать сейчас</h2><p>Пример рекомендаций на основе демонстрационных данных</p></div><span class="pill">3 шага</span></div>
-            <div class="steps">
-              <div class="step"><span class="step-number">1</span><div class="step-text"><strong>Проверьте снаряжение</strong><span>Сначала посмотрите, что надето на персонажа</span></div><span class="pill">Чтение</span></div>
-              <div class="step"><span class="step-number">2</span><div class="step-text"><strong>Обновите предмет в кузнице</strong><span>Действие потребует отдельного подтверждения</span></div><span class="pill">Действие</span></div>
-              <div class="step"><span class="step-number">3</span><div class="step-text"><strong>Откройте инвентарь</strong><span>Пример списка предметов для обзора</span></div><span class="pill">Обзор</span></div>
+            <div class="section-head">
+              <div><h2>Данные аккаунта</h2><p id="dashboard-caption">Подключите аккаунт для загрузки</p></div>
+              <div class="actions"><button class="secondary" id="refresh-dashboard" type="button">Обновить</button><button class="secondary" id="logout" type="button">Отключить</button></div>
             </div>
+            <div class="empty" id="dashboard-content">Здесь появятся реальные данные после успешного запроса к IdleArc.</div>
           </section>
           <aside class="card card-pad security">
-            <div class="security-icon">⌑</div><h2>Безопасность</h2>
-            <p>Токен — это ключ к аккаунту. В готовом продукте он не должен попадать в логи или URL.</p>
-            <ul><li>Не присылать токен в чат</li><li>Не сохранять его в коде</li><li>Использовать подтверждение действий</li></ul>
+            <h2>Безопасность</h2>
+            <p>Токен находится только в памяти этой вкладки. После перезагрузки страницы его нужно ввести заново.</p>
+            <ul><li>Не присылайте токен в чат</li><li>Не сохраняйте его в коде</li><li>Проверяйте адрес idlearc.com</li></ul>
+            <a class="link-button" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Открыть официальный клиент</a>
           </aside>
         </div>
+        <details class="card">
+          <summary>Полный ответ /api/dashboard</summary>
+          <pre id="dashboard-json"></pre>
+        </details>
       </section>
 
       <section class="view" id="view-inventory" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРЕДМЕТЫ</p><h1>Инвентарь</h1><p class="subtitle">Пример списка. Все предметы и значения вымышлены.</p></div><span class="demo-badge">Демо-данные</span></header>
-        <section class="card card-pad table-wrap">
-          <table><thead><tr><th>Предмет</th><th>Слот</th><th>Редкость</th><th>Статус</th></tr></thead><tbody>
-            <tr><td><div class="item-name"><span class="item-icon">⚔</span><div><strong>Демо-меч</strong><small>пример предмета</small></div></div></td><td>Оружие</td><td class="gold">Эпическая</td><td class="green">Надето</td></tr>
-            <tr><td><div class="item-name"><span class="item-icon">◈</span><div><strong>Демо-доспехи</strong><small>пример предмета</small></div></div></td><td>Броня</td><td>Редкая</td><td class="muted">В инвентаре</td></tr>
-            <tr><td><div class="item-name"><span class="item-icon">✦</span><div><strong>Демо-амулет</strong><small>пример предмета</small></div></div></td><td>Аксессуар</td><td>Необычная</td><td class="muted">В инвентаре</td></tr>
-          </tbody></table>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРЕДМЕТЫ</p><h1>Инвентарь</h1><p class="subtitle">Реальные данные из /api/items-page.</p></div><button class="secondary" id="inventory-refresh" type="button">Обновить</button></header>
+        <div class="status" id="inventory-status" role="status" aria-live="polite"></div>
+        <section class="card card-pad table-wrap" id="inventory-card">
+          <div class="empty" id="inventory-content">Подключите аккаунт, чтобы загрузить инвентарь.</div>
         </section>
-        <div class="notice">Это не живые данные IdleArc. Кнопки изменения предметов в макете не подключены.</div>
+        <div class="pagination" id="inventory-pagination" hidden>
+          <button class="secondary" id="inventory-prev" type="button">Назад</button><span id="inventory-page-label"></span><button class="secondary" id="inventory-next" type="button">Вперёд</button>
+        </div>
       </section>
 
       <section class="view" id="view-forge" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Пример экрана улучшения предмета.</p></div><span class="demo-badge">Демо-данные</span></header>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Изменяющие действия выполняются в официальном клиенте.</p></div></header>
         <section class="card card-pad">
-          <div class="section-head"><div><h2>Демо-предмет</h2><p>Уровень 12 → 13 · вымышленная стоимость</p></div><span class="pill">Пример</span></div>
-          <p class="subtitle">Золото: <span class="gold">1 200</span> &nbsp;·&nbsp; Материалы: <span class="gold">4</span></p>
-          <div class="notice">Макет не отправляет запросы в кузницу и не изменяет предметы.</div>
-          <button class="primary" data-demo="Демо-кнопка кузницы: действие не выполняется.">Улучшить предмет</button>
+          <h2>Официальный клиент IdleArc</h2>
+          <p class="subtitle">Этот сервис не отправляет запросы в кузницу. Для улучшения, перековки и других изменений используйте официальный клиент, где вы видите актуальные стоимости и правила.</p>
+          <div class="actions"><a class="primary" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Открыть кузницу в официальном клиенте</a></div>
         </section>
       </section>
 
       <section class="view" id="view-actions" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПОДТВЕРЖДЕНИЕ</p><h1>Действия</h1><p class="subtitle">Здесь будут показаны изменения, требующие вашего решения.</p></div><span class="demo-badge">Демо-данные</span></header>
-        <section class="card card-pad action-list">
-          <div class="action-row"><div><h3>Снять предмет</h3><p>Пример действия. Контракт API ещё не подтверждён.</p></div><button class="secondary" data-demo="Демо-действие: подтверждение не выполняется.">Показать подтверждение</button></div>
-          <div class="action-row"><div><h3>Улучшить в кузнице</h3><p>Перед действием нужно показать предмет и стоимость.</p></div><button class="secondary" data-demo="Демо-действие: подтверждение не выполняется.">Показать подтверждение</button></div>
+        <header class="topbar page-intro"><div><p class="eyebrow">РУЧНЫЕ ДЕЙСТВИЯ</p><h1>Действия</h1><p class="subtitle">Подтверждение и нажатия выполняются вами в официальном интерфейсе.</p></div></header>
+        <section class="card card-pad">
+          <h2>Как выполнить действие</h2>
+          <p class="subtitle">Откройте официальный клиент, авторизуйтесь там и выполните нужное действие вручную. Сервис не будет имитировать успешное выполнение или отправлять неподтверждённые запросы.</p>
+          <div class="actions"><a class="primary" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Перейти в официальный клиент</a></div>
         </section>
-        <div class="notice">Никакие действия в игре не выполняются. Это только пример интерфейса подтверждения.</div>
+        <div class="notice">Для автоматической отправки equip, unequip и действий кузницы сначала нужно проверить точные методы и body API на вашем аккаунте.</div>
       </section>
 
-      <footer class="footer">Визуальный макет · данные вымышлены · не связан с idlearc.com</footer>
+      <footer class="footer">Данные загружаются напрямую с idlearc.com · токен не сохраняется в хранилище браузера</footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const toast = document.getElementById('toast');
-    let toastTimer;
+    const API_BASE = 'https://idlearc.com';
+    let authToken = '';
+    let dashboardData = null;
+    let inventoryPage = 1;
+    let inventoryLastPage = 1;
+
+    const byId = (id) => document.getElementById(id);
+    const setText = (id, value) => { byId(id).textContent = value === undefined || value === null || value === '' ? '—' : String(value); };
+
     function showToast(message) {
+      const toast = byId('toast');
       toast.textContent = message;
       toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 4000);
     }
+
+    function setStatus(id, message, type = 'info') {
+      const element = byId(id);
+      element.textContent = message;
+      element.className = 'status visible ' + type;
+    }
+
+    function clearStatus(id) {
+      const element = byId(id);
+      element.textContent = '';
+      element.className = 'status';
+    }
+
+    function parseToken(raw) {
+      let value = String(raw || '').trim();
+      if (!value) throw new Error('Вставьте токен доступа.');
+      if (value.startsWith('{')) {
+        let parsed;
+        try { parsed = JSON.parse(value); } catch { throw new Error('Не удалось прочитать JSON. Вставьте токен или JSON с полем token.'); }
+        value = parsed && (parsed.token || parsed.access_token) || '';
+      }
+      value = String(value).replace(/^Bearer\s+/i, '').trim();
+      if (!value) throw new Error('В JSON-ответе не найдено поле token.');
+      return value;
+    }
+
+    function errorMessage(error) {
+      if (error && error.name === 'AbortError') return 'Превышено время ожидания ответа idlearc.com.';
+      if (error instanceof TypeError) return 'Не удалось связаться с idlearc.com. Проверьте сеть или настройки браузера.';
+      return error && error.message ? error.message : 'Не удалось выполнить запрос.';
+    }
+
+    async function apiGet(path) {
+      if (!authToken) throw new Error('Сначала подключите аккаунт.');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch(API_BASE + path, {
+          method: 'GET',
+          headers: { Authorization: 'Bearer ' + authToken, Accept: 'application/json' },
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: controller.signal
+        });
+        const text = await response.text();
+        let payload = null;
+        if (text) {
+          try { payload = JSON.parse(text); } catch { payload = null; }
+        }
+        if (!response.ok) {
+          const serverMessage = payload && (payload.message || payload.error);
+          const error = new Error(serverMessage || 'IdleArc вернул HTTP ' + response.status);
+          error.status = response.status;
+          throw error;
+        }
+        if (text && !payload) throw new Error('IdleArc вернул ответ в неподдерживаемом формате.');
+        return payload;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function setConnected(connected) {
+      byId('connection-dot').classList.toggle('connected', connected);
+      byId('connection-label').textContent = connected ? 'Аккаунт подключён' : 'Аккаунт не подключён';
+      byId('account-badge').textContent = connected ? 'Аккаунт подключён' : 'Не подключён';
+      byId('account-badge').classList.toggle('connected', connected);
+    }
+
+    function resetAccount() {
+      dashboardData = null;
+      ['stat-character', 'stat-level', 'stat-ml', 'stat-arcstone'].forEach((id) => setText(id, '—'));
+      byId('dashboard-caption').textContent = 'Подключите аккаунт для загрузки';
+      byId('dashboard-content').textContent = 'Здесь появятся реальные данные после успешного запроса к IdleArc.';
+      byId('dashboard-json').textContent = '';
+      byId('inventory-content').className = 'empty';
+      byId('inventory-content').textContent = 'Подключите аккаунт, чтобы загрузить инвентарь.';
+      byId('inventory-pagination').hidden = true;
+      clearStatus('inventory-status');
+      setConnected(false);
+    }
+
+    function renderDashboard(data) {
+      dashboardData = data;
+      const profile = data && data.data && typeof data.data === 'object' && !Array.isArray(data.data) ? data.data : data;
+      setText('stat-character', profile && (profile.characterName || profile.name));
+      setText('stat-level', profile && profile.level);
+      setText('stat-ml', profile && (profile.monsterLevel ?? profile.ml));
+      setText('stat-arcstone', profile && (profile.arcstone ?? profile.account_arcstone));
+      byId('dashboard-caption').textContent = 'Данные получены с idlearc.com';
+      const content = byId('dashboard-content');
+      content.replaceChildren();
+      const list = document.createElement('dl');
+      const fields = [
+        ['ID персонажа', profile && (profile.characterId ?? profile.id)],
+        ['Класс', profile && profile.characterClassId],
+        ['Уровень', profile && profile.level],
+        ['Мастерство', profile && (profile.monsterLevel ?? profile.ml)],
+        ['Золото', profile && profile.goldAmount],
+        ['Аркстоун', profile && (profile.arcstone ?? profile.account_arcstone)]
+      ];
+      fields.forEach(([label, value]) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26344a';
+        const name = document.createElement('dt');
+        name.className = 'muted';
+        name.textContent = label;
+        const val = document.createElement('dd');
+        val.style.margin = '0';
+        val.textContent = value === undefined || value === null || value === '' ? '—' : String(value);
+        row.append(name, val);
+        list.append(row);
+      });
+      content.append(list);
+      byId('dashboard-json').textContent = JSON.stringify(data, null, 2);
+      setConnected(true);
+    }
+
+    byId('connect-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = byId('token');
+      const button = byId('connect-button');
+      let token;
+      try {
+        token = parseToken(input.value);
+      } catch (error) {
+        setStatus('auth-status', errorMessage(error), 'error');
+        return;
+      }
+      input.value = '';
+      button.disabled = true;
+      setStatus('auth-status', 'Подключаемся к idlearc.com…', 'info');
+      authToken = token;
+      try {
+        const data = await apiGet('/api/dashboard');
+        renderDashboard(data);
+        setStatus('auth-status', 'Аккаунт подключён. Данные получены с idlearc.com.', 'success');
+      } catch (error) {
+        authToken = '';
+        resetAccount();
+        const prefix = error.status === 401 || error.status === 403 ? 'IdleArc отклонил токен. ' : '';
+        setStatus('auth-status', prefix + errorMessage(error), 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    byId('refresh-dashboard').addEventListener('click', async () => {
+      if (!authToken) {
+        setStatus('auth-status', 'Сначала подключите аккаунт.', 'error');
+        return;
+      }
+      setStatus('auth-status', 'Обновляем данные…', 'info');
+      try {
+        const data = await apiGet('/api/dashboard');
+        renderDashboard(data);
+        setStatus('auth-status', 'Данные обновлены.', 'success');
+      } catch (error) {
+        setStatus('auth-status', errorMessage(error), 'error');
+      }
+    });
+
+    byId('logout').addEventListener('click', () => {
+      authToken = '';
+      byId('token').value = '';
+      resetAccount();
+      clearStatus('auth-status');
+      showToast('Аккаунт отключён. Токен удалён из памяти страницы.');
+    });
+
+    function renderItems(items) {
+      const content = byId('inventory-content');
+      content.replaceChildren();
+      if (!Array.isArray(items) || items.length === 0) {
+        content.className = 'empty';
+        content.textContent = 'В ответе нет предметов для отображения.';
+        return;
+      }
+      content.className = 'table-wrap';
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      ['Предмет', 'Слот', 'Редкость', 'Уровень', 'Статус'].forEach((label) => {
+        const th = document.createElement('th'); th.textContent = label; headRow.append(th);
+      });
+      thead.append(headRow);
+      const tbody = document.createElement('tbody');
+      items.forEach((item) => {
+        const row = document.createElement('tr');
+        const values = [
+          item && (item.name || item.title) || 'Без названия',
+          item && item.slot || '—',
+          item && (item.rarity_name || item.rarity || item.tier) || '—',
+          item && (item.level ?? item.tier_level) || '—',
+          item && item.equipped ? 'Надето' : 'В инвентаре'
+        ];
+        values.forEach((value, index) => {
+          const cell = document.createElement('td');
+          if (index === 0) {
+            const strong = document.createElement('strong'); strong.textContent = String(value); cell.append(strong);
+          } else {
+            cell.textContent = String(value);
+          }
+          row.append(cell);
+        });
+        tbody.append(row);
+      });
+      table.append(thead, tbody);
+      content.append(table);
+    }
+
+    async function loadInventory(page = 1) {
+      if (!authToken) {
+        setStatus('inventory-status', 'Сначала подключите аккаунт на вкладке «Обзор».', 'error');
+        byId('inventory-content').className = 'empty';
+        byId('inventory-content').textContent = 'Подключите аккаунт, чтобы загрузить инвентарь.';
+        return;
+      }
+      setStatus('inventory-status', 'Загружаем инвентарь…', 'info');
+      byId('inventory-refresh').disabled = true;
+      try {
+        const data = await apiGet('/api/items-page/' + page);
+        const items = Array.isArray(data) ? data : data && Array.isArray(data.data) ? data.data : null;
+        inventoryPage = page;
+        inventoryLastPage = Math.max(1, Number(data && data.last_page) || 1);
+        renderItems(items);
+        byId('inventory-pagination').hidden = false;
+        byId('inventory-page-label').textContent = 'Страница ' + inventoryPage + ' из ' + inventoryLastPage;
+        byId('inventory-prev').disabled = inventoryPage <= 1;
+        byId('inventory-next').disabled = inventoryPage >= inventoryLastPage;
+        setStatus('inventory-status', 'Инвентарь загружен с idlearc.com.', 'success');
+      } catch (error) {
+        byId('inventory-pagination').hidden = true;
+        byId('inventory-content').className = 'empty';
+        byId('inventory-content').textContent = 'Не удалось загрузить инвентарь.';
+        setStatus('inventory-status', errorMessage(error), 'error');
+      } finally {
+        byId('inventory-refresh').disabled = false;
+      }
+    }
+
+    byId('inventory-refresh').addEventListener('click', () => loadInventory(inventoryPage));
+    byId('inventory-prev').addEventListener('click', () => loadInventory(Math.max(1, inventoryPage - 1)));
+    byId('inventory-next').addEventListener('click', () => loadInventory(inventoryPage + 1));
 
     document.querySelectorAll('.nav-item').forEach((button) => {
       button.addEventListener('click', () => {
         document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
         button.classList.add('active');
         document.querySelectorAll('.view').forEach((view) => { view.hidden = true; });
-        document.getElementById('view-' + button.dataset.view).hidden = false;
+        byId('view-' + button.dataset.view).hidden = false;
+        if (button.dataset.view === 'inventory' && authToken) loadInventory(inventoryPage);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
-    });
-
-    document.getElementById('connect-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const input = document.getElementById('token');
-      input.value = '';
-      showToast('Это визуальный макет. Авторизация не выполняется, значение не сохраняется.');
-    });
-
-    document.querySelectorAll('[data-demo]').forEach((button) => {
-      button.addEventListener('click', () => showToast(button.dataset.demo));
     });
   </script>
 </body>
