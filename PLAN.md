@@ -60,8 +60,8 @@
 ### Этап 4 — CI и доставка
 
 - Добавить проверки и тесты.
-- GitHub Pages уже настроен на источник GitHub Actions; environment `github-pages` сейчас разрешает деплой только из `main`.
-- Для деплоя с текущей Arena-ветки нужно добавить её в Deployment branches environment и дать GitHub-подключению права на Actions/administration.
+- GitHub Pages уже настроен на источник GitHub Actions; environment `github-pages` разрешает деплой из `main`.
+- Деплой будет выполнен после merge текущего branch в `main`; workflow запускается на push в `main`.
 - APK и native UI пока не утверждены.
 
 ## 5. Кандидатные API — не подтверждённые контракты

@@ -3,7 +3,7 @@ name: Deploy IdleArc UI to GitHub Pages
 on:
   push:
     branches:
-      - arena/b672ee4f-idlearcnewseason3v2
+      - main
   workflow_dispatch:
 
 permissions:
