@@ -7,6 +7,17 @@
   let inventoryPage = 1;
   let inventoryLastPage = 1;
   const actionLog = [];
+  const resources = {
+    battle: { title: 'Бой', path: '/api/combat/tick/status' },
+    character: { title: 'Персонаж', path: '/api/dashboard' },
+    pets: { title: 'Питомцы', path: '/api/pets' },
+    guild: { title: 'Гильдия', path: '/api/guild' },
+    activities: { title: 'Активности', path: '/api/dungeon' },
+    runes: { title: 'Руны', path: '/api/runes' },
+    skills: { title: 'Навыки', path: '/api/skills' },
+    stats: { title: 'Статистика', path: '/api/stats' }
+  };
+  let currentResource = 'battle';
 
   const byId = (id) => document.getElementById(id);
   const setText = (id, value) => {
@@ -131,8 +142,12 @@
     byId('forge-content').className = 'empty';
     byId('forge-content').textContent = 'Подключите аккаунт, чтобы увидеть снаряжение.';
     byId('forge-pagination').hidden = true;
+    byId('resource-json').textContent = '';
+    byId('console-response').textContent = '';
     clearStatus('inventory-status');
     clearStatus('forge-status');
+    clearStatus('resource-status');
+    clearStatus('console-status');
     setConnected(false);
   }
 
@@ -468,6 +483,79 @@
 
   byId('forge-refresh').addEventListener('click', loadForge);
 
+  async function loadResource(key) {
+    const config = resources[key];
+    if (!config) return;
+    currentResource = key;
+    if (!authToken) {
+      setStatus('resource-status', 'Сначала выполните вход.', 'error');
+      byId('resource-json').textContent = 'Для загрузки раздела нужна авторизация.';
+      return;
+    }
+    setStatus('resource-status', 'Загружаем данные…', 'info');
+    byId('resource-refresh').disabled = true;
+    try {
+      const data = await apiGet(config.path);
+      byId('resource-json').textContent = JSON.stringify(data, null, 2);
+      setStatus('resource-status', config.path + ' — данные получены с idlearc.com.', 'success');
+    } catch (error) {
+      byId('resource-json').textContent = errorMessage(error);
+      setStatus('resource-status', errorMessage(error), 'error');
+    } finally {
+      byId('resource-refresh').disabled = false;
+    }
+  }
+
+  function showResource(key) {
+    const config = resources[key];
+    if (!config) return;
+    currentResource = key;
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.resource === key));
+    document.querySelectorAll('.view').forEach((view) => { view.hidden = view.id !== 'view-resource'; });
+    byId('resource-title').textContent = config.title;
+    byId('resource-path').textContent = config.path;
+    loadResource(key);
+  }
+
+  byId('resource-refresh').addEventListener('click', () => loadResource(currentResource));
+
+  byId('console-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!authToken) {
+      setStatus('console-status', 'Сначала выполните вход.', 'error');
+      return;
+    }
+    const method = byId('console-method').value;
+    const path = byId('console-path').value.trim();
+    if (!/^\/api(?:\/|$)/.test(path)) {
+      setStatus('console-status', 'Укажите путь, начинающийся с /api/.', 'error');
+      return;
+    }
+    let body;
+    if (method !== 'GET') {
+      const rawBody = byId('console-body').value.trim();
+      if (rawBody) {
+        try { body = JSON.parse(rawBody); } catch { setStatus('console-status', 'Body должен быть корректным JSON.', 'error'); return; }
+      }
+    }
+    if (method !== 'GET' && !window.confirm(method + ' ' + path + ' может изменить ваш аккаунт IdleArc. Продолжить?')) return;
+    const button = byId('console-send');
+    button.disabled = true;
+    setStatus('console-status', 'Выполняем запрос…', 'info');
+    try {
+      const result = await request(path, { method, body });
+      byId('console-response').textContent = JSON.stringify(result, null, 2);
+      setStatus('console-status', method + ' ' + path + ' — сервер ответил успешно.', 'success');
+      logAction(method + ' ' + path + ': успех');
+    } catch (error) {
+      byId('console-response').textContent = errorMessage(error);
+      setStatus('console-status', errorMessage(error), 'error');
+      logAction(method + ' ' + path + ': ошибка — ' + errorMessage(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   function showView(name) {
     document.querySelectorAll('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === name));
     document.querySelectorAll('.view').forEach((view) => { view.hidden = view.id !== 'view-' + name; });
@@ -478,7 +566,10 @@
   }
 
   document.querySelectorAll('.nav-item').forEach((button) => {
-    button.addEventListener('click', () => showView(button.dataset.view));
+    button.addEventListener('click', () => {
+      if (button.dataset.resource) showResource(button.dataset.resource);
+      else showView(button.dataset.view);
+    });
   });
   document.querySelectorAll('[data-open-view]').forEach((button) => {
     button.addEventListener('click', () => showView(button.dataset.openView));

@@ -56,7 +56,7 @@
     }
     .brand strong { display: block; letter-spacing: .12em; font-size: 14px; }
     .brand span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
-    .nav { display: grid; gap: 7px; }
+    .nav { display: grid; gap: 7px; max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 3px; }
     .nav-item {
       width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 13px;
       color: var(--muted); text-align: left; border: 1px solid transparent; border-radius: 12px;
@@ -106,6 +106,13 @@
     .connect-form label { display: block; margin-bottom: 8px; color: #d9e0ed; font-size: 13px; font-weight: 700; }
     .text-input { width: 100%; margin: 0 0 12px; padding: 12px 14px; color: var(--text); border: 1px solid #34425a; border-radius: 11px; background: #0d1420; }
     .text-input::placeholder { color: #687890; }
+    .console-form { display: grid; gap: 12px; }
+    .console-form label { color: #d9e0ed; font-size: 13px; font-weight: 700; }
+    .console-form input, .console-form select, .console-form textarea {
+      width: 100%; padding: 11px 13px; color: var(--text); border: 1px solid #34425a;
+      border-radius: 11px; background: #0d1420; font: inherit;
+    }
+    .console-form textarea { min-height: 130px; resize: vertical; font-family: ui-monospace, monospace; }
     .input-row { display: flex; gap: 10px; }
     .input-row input {
       min-width: 0; flex: 1; padding: 12px 14px; color: var(--text);
@@ -174,7 +181,7 @@
     @media (max-width: 760px) {
       .app { display: block; }
       .sidebar { position: static; height: auto; padding: 18px; gap: 20px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .nav { display: flex; overflow-x: auto; padding-bottom: 3px; }
+      .nav { display: flex; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 3px; }
       .nav-item { width: auto; flex: 0 0 auto; white-space: nowrap; }
       .sidebar-foot { display: none; }
       .main { padding: 25px 18px 38px; }
@@ -196,8 +203,17 @@
       </div>
       <nav class="nav" aria-label="Основная навигация">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span>Обзор</button>
+        <button class="nav-item" data-resource="battle"><span class="nav-icon">⚔</span>Бой</button>
+        <button class="nav-item" data-resource="character"><span class="nav-icon">♙</span>Персонаж</button>
         <button class="nav-item" data-view="inventory"><span class="nav-icon">▤</span>Инвентарь</button>
+        <button class="nav-item" data-resource="pets"><span class="nav-icon">◆</span>Питомцы</button>
+        <button class="nav-item" data-resource="guild"><span class="nav-icon">♜</span>Гильдия</button>
+        <button class="nav-item" data-resource="activities"><span class="nav-icon">✦</span>Активности</button>
+        <button class="nav-item" data-resource="runes"><span class="nav-icon">◈</span>Руны</button>
+        <button class="nav-item" data-resource="skills"><span class="nav-icon">✧</span>Навыки</button>
+        <button class="nav-item" data-resource="stats"><span class="nav-icon">∑</span>Статистика</button>
         <button class="nav-item" data-view="forge"><span class="nav-icon">⚒</span>Кузница</button>
+        <button class="nav-item" data-view="console"><span class="nav-icon">⌘</span>API-консоль</button>
         <button class="nav-item" data-view="actions"><span class="nav-icon">✓</span>Действия</button>
       </nav>
       <div class="sidebar-foot"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Аккаунт не подключён</span><br><small>Данные запрашиваются у idlearc.com</small></div>
@@ -269,6 +285,30 @@
         <div class="pagination" id="inventory-pagination" hidden>
           <button class="secondary" id="inventory-prev" type="button">Назад</button><span id="inventory-page-label"></span><button class="secondary" id="inventory-next" type="button">Вперёд</button>
         </div>
+      </section>
+
+      <section class="view" id="view-resource" hidden>
+        <header class="topbar page-intro"><div><p class="eyebrow">РАЗДЕЛЫ ИГРЫ</p><h1 id="resource-title">Раздел</h1><p class="subtitle" id="resource-path"></p></div><button class="secondary" id="resource-refresh" type="button">Обновить</button></header>
+        <div class="status" id="resource-status" role="status" aria-live="polite"></div>
+        <section class="card card-pad"><pre id="resource-json"></pre></section>
+      </section>
+
+      <section class="view" id="view-console" hidden>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРЯМОЙ ДОСТУП К API</p><h1>API-консоль</h1><p class="subtitle">Выполняйте запросы вашего аккаунта из этого проекта. Изменяющие методы требуют подтверждения.</p></div></header>
+        <section class="card card-pad">
+          <form class="console-form" id="console-form">
+            <label for="console-method">Метод</label>
+            <select id="console-method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+            <label for="console-path">Путь API</label>
+            <input class="text-input" id="console-path" placeholder="/api/dashboard" autocomplete="off">
+            <label for="console-body">JSON body для изменяющего запроса</label>
+            <textarea id="console-body" placeholder="{}" spellcheck="false"></textarea>
+            <button class="primary" id="console-send" type="submit">Выполнить запрос</button>
+            <p class="hint">Разрешены только пути /api/.... Токен не попадает в URL и не сохраняется.</p>
+          </form>
+          <div class="status" id="console-status" role="status" aria-live="polite"></div>
+          <pre id="console-response"></pre>
+        </section>
       </section>
 
       <section class="view" id="view-forge" hidden>
