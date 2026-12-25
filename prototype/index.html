@@ -104,6 +104,8 @@
     .hero p { max-width: 720px; color: var(--muted); line-height: 1.6; }
     .connect-form { max-width: 760px; margin-top: 20px; }
     .connect-form label { display: block; margin-bottom: 8px; color: #d9e0ed; font-size: 13px; font-weight: 700; }
+    .text-input { width: 100%; margin: 0 0 12px; padding: 12px 14px; color: var(--text); border: 1px solid #34425a; border-radius: 11px; background: #0d1420; }
+    .text-input::placeholder { color: #687890; }
     .input-row { display: flex; gap: 10px; }
     .input-row input {
       min-width: 0; flex: 1; padding: 12px 14px; color: var(--text);
@@ -210,14 +212,22 @@
 
         <section class="card hero">
           <h2>Подключение к IdleArc</h2>
-          <p>Вставьте токен доступа. Можно вставить только сам токен или JSON-ответ с полем <strong>token</strong>.</p>
-          <form class="connect-form" id="connect-form">
-            <label for="token">Токен IdleArc</label>
+          <p>Войдите по email и паролю или используйте токен. Авторизация и последующие запросы выполняются напрямую через API IdleArc.</p>
+          <form class="connect-form" id="login-form">
+            <label for="email">E-mail</label>
+            <input class="text-input" id="email" type="email" placeholder="you@example.com" autocomplete="username">
+            <label for="password">Пароль</label>
+            <input class="text-input" id="password" type="password" placeholder="Пароль от IdleArc" autocomplete="current-password">
+            <button class="primary" id="login-button" type="submit">Войти через API</button>
+            <p class="hint">Запрос POST /api/login с вашими данными. Пароль не сохраняется.</p>
+          </form>
+          <form class="connect-form" id="token-form">
+            <label for="token">Или уже есть токен</label>
             <div class="input-row">
-              <input id="token" type="password" placeholder="Вставьте токен здесь" autocomplete="off" autocapitalize="off" spellcheck="false">
-              <button class="primary" id="connect-button" type="submit">Подключить</button>
+              <input id="token" type="password" placeholder="Токен или JSON с полем token" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="secondary" id="token-button" type="submit">Войти по токену</button>
             </div>
-            <p class="hint">Токен передаётся только в заголовке Authorization при запросе к idlearc.com. Он не сохраняется в localStorage и не попадает в URL.</p>
+            <p class="hint">Токен передаётся только в заголовке Authorization и держится в памяти этой вкладки.</p>
           </form>
           <div class="status" id="auth-status" role="status" aria-live="polite"></div>
         </section>
@@ -241,7 +251,7 @@
             <h2>Безопасность</h2>
             <p>Токен находится только в памяти этой вкладки. После перезагрузки страницы его нужно ввести заново.</p>
             <ul><li>Не присылайте токен в чат</li><li>Не сохраняйте его в коде</li><li>Проверяйте адрес idlearc.com</li></ul>
-            <a class="link-button" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Открыть официальный клиент</a>
+            <button class="link-button" type="button" data-open-view="actions">Перейти к API-действиям</button>
           </aside>
         </div>
         <details class="card">
@@ -262,22 +272,25 @@
       </section>
 
       <section class="view" id="view-forge" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Изменяющие действия выполняются в официальном клиенте.</p></div></header>
-        <section class="card card-pad">
-          <h2>Официальный клиент IdleArc</h2>
-          <p class="subtitle">Этот сервис не отправляет запросы в кузницу. Для улучшения, перековки и других изменений используйте официальный клиент, где вы видите актуальные стоимости и правила.</p>
-          <div class="actions"><a class="primary" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Открыть кузницу в официальном клиенте</a></div>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Снаряжение загружается из dashboard. Действия отправляются через API с вашим подтверждением.</p></div><button class="secondary" id="forge-refresh" type="button">Обновить</button></header>
+        <div class="status" id="forge-status" role="status" aria-live="polite"></div>
+        <section class="card card-pad table-wrap" id="forge-card">
+          <div class="empty" id="forge-content">Подключите аккаунт, чтобы увидеть снаряжение.</div>
         </section>
+        <div id="forge-pagination" hidden></div>
       </section>
 
       <section class="view" id="view-actions" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">РУЧНЫЕ ДЕЙСТВИЯ</p><h1>Действия</h1><p class="subtitle">Подтверждение и нажатия выполняются вами в официальном интерфейсе.</p></div></header>
+        <header class="topbar page-intro"><div><p class="eyebrow">API-ДЕЙСТВИЯ</p><h1>Действия</h1><p class="subtitle">Здесь отображаются результаты запросов вашего проекта к API IdleArc.</p></div></header>
         <section class="card card-pad">
-          <h2>Как выполнить действие</h2>
-          <p class="subtitle">Откройте официальный клиент, авторизуйтесь там и выполните нужное действие вручную. Сервис не будет имитировать успешное выполнение или отправлять неподтверждённые запросы.</p>
-          <div class="actions"><a class="primary" href="https://idlearc.com/app/" target="_blank" rel="noopener noreferrer">Перейти в официальный клиент</a></div>
+          <h2>Выполнить действие</h2>
+          <p class="subtitle">Выберите раздел: предметы можно надеть, а снаряжение — улучшить в кузнице. Перед каждым запросом будет подтверждение.</p>
+          <div class="actions"><button class="primary" type="button" data-open-view="inventory">Открыть инвентарь</button><button class="secondary" type="button" data-open-view="forge">Открыть кузницу</button></div>
         </section>
-        <div class="notice">Для автоматической отправки equip, unequip и действий кузницы сначала нужно проверить точные методы и body API на вашем аккаунте.</div>
+        <details class="card">
+          <summary>Журнал API-действий</summary>
+          <pre id="action-log">Здесь будут отображаться результаты API-действий.</pre>
+        </details>
       </section>
 
       <footer class="footer">Данные загружаются напрямую с idlearc.com · токен не сохраняется в хранилище браузера</footer>
@@ -285,278 +298,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    const API_BASE = 'https://idlearc.com';
-    let authToken = '';
-    let dashboardData = null;
-    let inventoryPage = 1;
-    let inventoryLastPage = 1;
-
-    const byId = (id) => document.getElementById(id);
-    const setText = (id, value) => { byId(id).textContent = value === undefined || value === null || value === '' ? '—' : String(value); };
-
-    function showToast(message) {
-      const toast = byId('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toast.classList.remove('show'), 4000);
-    }
-
-    function setStatus(id, message, type = 'info') {
-      const element = byId(id);
-      element.textContent = message;
-      element.className = 'status visible ' + type;
-    }
-
-    function clearStatus(id) {
-      const element = byId(id);
-      element.textContent = '';
-      element.className = 'status';
-    }
-
-    function parseToken(raw) {
-      let value = String(raw || '').trim();
-      if (!value) throw new Error('Вставьте токен доступа.');
-      if (value.startsWith('{')) {
-        let parsed;
-        try { parsed = JSON.parse(value); } catch { throw new Error('Не удалось прочитать JSON. Вставьте токен или JSON с полем token.'); }
-        value = parsed && (parsed.token || parsed.access_token) || '';
-      }
-      value = String(value).replace(/^Bearer\s+/i, '').trim();
-      if (!value) throw new Error('В JSON-ответе не найдено поле token.');
-      return value;
-    }
-
-    function errorMessage(error) {
-      if (error && error.name === 'AbortError') return 'Превышено время ожидания ответа idlearc.com.';
-      if (error instanceof TypeError) return 'Не удалось связаться с idlearc.com. Проверьте сеть или настройки браузера.';
-      return error && error.message ? error.message : 'Не удалось выполнить запрос.';
-    }
-
-    async function apiGet(path) {
-      if (!authToken) throw new Error('Сначала подключите аккаунт.');
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      try {
-        const response = await fetch(API_BASE + path, {
-          method: 'GET',
-          headers: { Authorization: 'Bearer ' + authToken, Accept: 'application/json' },
-          cache: 'no-store',
-          credentials: 'omit',
-          signal: controller.signal
-        });
-        const text = await response.text();
-        let payload = null;
-        if (text) {
-          try { payload = JSON.parse(text); } catch { payload = null; }
-        }
-        if (!response.ok) {
-          const serverMessage = payload && (payload.message || payload.error);
-          const error = new Error(serverMessage || 'IdleArc вернул HTTP ' + response.status);
-          error.status = response.status;
-          throw error;
-        }
-        if (text && !payload) throw new Error('IdleArc вернул ответ в неподдерживаемом формате.');
-        return payload;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function setConnected(connected) {
-      byId('connection-dot').classList.toggle('connected', connected);
-      byId('connection-label').textContent = connected ? 'Аккаунт подключён' : 'Аккаунт не подключён';
-      byId('account-badge').textContent = connected ? 'Аккаунт подключён' : 'Не подключён';
-      byId('account-badge').classList.toggle('connected', connected);
-    }
-
-    function resetAccount() {
-      dashboardData = null;
-      ['stat-character', 'stat-level', 'stat-ml', 'stat-arcstone'].forEach((id) => setText(id, '—'));
-      byId('dashboard-caption').textContent = 'Подключите аккаунт для загрузки';
-      byId('dashboard-content').textContent = 'Здесь появятся реальные данные после успешного запроса к IdleArc.';
-      byId('dashboard-json').textContent = '';
-      byId('inventory-content').className = 'empty';
-      byId('inventory-content').textContent = 'Подключите аккаунт, чтобы загрузить инвентарь.';
-      byId('inventory-pagination').hidden = true;
-      clearStatus('inventory-status');
-      setConnected(false);
-    }
-
-    function renderDashboard(data) {
-      dashboardData = data;
-      const profile = data && data.data && typeof data.data === 'object' && !Array.isArray(data.data) ? data.data : data;
-      setText('stat-character', profile && (profile.characterName || profile.name));
-      setText('stat-level', profile && profile.level);
-      setText('stat-ml', profile && (profile.monsterLevel ?? profile.ml));
-      setText('stat-arcstone', profile && (profile.arcstone ?? profile.account_arcstone));
-      byId('dashboard-caption').textContent = 'Данные получены с idlearc.com';
-      const content = byId('dashboard-content');
-      content.replaceChildren();
-      const list = document.createElement('dl');
-      const fields = [
-        ['ID персонажа', profile && (profile.characterId ?? profile.id)],
-        ['Класс', profile && profile.characterClassId],
-        ['Уровень', profile && profile.level],
-        ['Мастерство', profile && (profile.monsterLevel ?? profile.ml)],
-        ['Золото', profile && profile.goldAmount],
-        ['Аркстоун', profile && (profile.arcstone ?? profile.account_arcstone)]
-      ];
-      fields.forEach(([label, value]) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26344a';
-        const name = document.createElement('dt');
-        name.className = 'muted';
-        name.textContent = label;
-        const val = document.createElement('dd');
-        val.style.margin = '0';
-        val.textContent = value === undefined || value === null || value === '' ? '—' : String(value);
-        row.append(name, val);
-        list.append(row);
-      });
-      content.append(list);
-      byId('dashboard-json').textContent = JSON.stringify(data, null, 2);
-      setConnected(true);
-    }
-
-    byId('connect-form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const input = byId('token');
-      const button = byId('connect-button');
-      let token;
-      try {
-        token = parseToken(input.value);
-      } catch (error) {
-        setStatus('auth-status', errorMessage(error), 'error');
-        return;
-      }
-      input.value = '';
-      button.disabled = true;
-      setStatus('auth-status', 'Подключаемся к idlearc.com…', 'info');
-      authToken = token;
-      try {
-        const data = await apiGet('/api/dashboard');
-        renderDashboard(data);
-        setStatus('auth-status', 'Аккаунт подключён. Данные получены с idlearc.com.', 'success');
-      } catch (error) {
-        authToken = '';
-        resetAccount();
-        const prefix = error.status === 401 || error.status === 403 ? 'IdleArc отклонил токен. ' : '';
-        setStatus('auth-status', prefix + errorMessage(error), 'error');
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    byId('refresh-dashboard').addEventListener('click', async () => {
-      if (!authToken) {
-        setStatus('auth-status', 'Сначала подключите аккаунт.', 'error');
-        return;
-      }
-      setStatus('auth-status', 'Обновляем данные…', 'info');
-      try {
-        const data = await apiGet('/api/dashboard');
-        renderDashboard(data);
-        setStatus('auth-status', 'Данные обновлены.', 'success');
-      } catch (error) {
-        setStatus('auth-status', errorMessage(error), 'error');
-      }
-    });
-
-    byId('logout').addEventListener('click', () => {
-      authToken = '';
-      byId('token').value = '';
-      resetAccount();
-      clearStatus('auth-status');
-      showToast('Аккаунт отключён. Токен удалён из памяти страницы.');
-    });
-
-    function renderItems(items) {
-      const content = byId('inventory-content');
-      content.replaceChildren();
-      if (!Array.isArray(items) || items.length === 0) {
-        content.className = 'empty';
-        content.textContent = 'В ответе нет предметов для отображения.';
-        return;
-      }
-      content.className = 'table-wrap';
-      const table = document.createElement('table');
-      const thead = document.createElement('thead');
-      const headRow = document.createElement('tr');
-      ['Предмет', 'Слот', 'Редкость', 'Уровень', 'Статус'].forEach((label) => {
-        const th = document.createElement('th'); th.textContent = label; headRow.append(th);
-      });
-      thead.append(headRow);
-      const tbody = document.createElement('tbody');
-      items.forEach((item) => {
-        const row = document.createElement('tr');
-        const values = [
-          item && (item.name || item.title) || 'Без названия',
-          item && item.slot || '—',
-          item && (item.rarity_name || item.rarity || item.tier) || '—',
-          item && (item.level ?? item.tier_level) || '—',
-          item && item.equipped ? 'Надето' : 'В инвентаре'
-        ];
-        values.forEach((value, index) => {
-          const cell = document.createElement('td');
-          if (index === 0) {
-            const strong = document.createElement('strong'); strong.textContent = String(value); cell.append(strong);
-          } else {
-            cell.textContent = String(value);
-          }
-          row.append(cell);
-        });
-        tbody.append(row);
-      });
-      table.append(thead, tbody);
-      content.append(table);
-    }
-
-    async function loadInventory(page = 1) {
-      if (!authToken) {
-        setStatus('inventory-status', 'Сначала подключите аккаунт на вкладке «Обзор».', 'error');
-        byId('inventory-content').className = 'empty';
-        byId('inventory-content').textContent = 'Подключите аккаунт, чтобы загрузить инвентарь.';
-        return;
-      }
-      setStatus('inventory-status', 'Загружаем инвентарь…', 'info');
-      byId('inventory-refresh').disabled = true;
-      try {
-        const data = await apiGet('/api/items-page/' + page);
-        const items = Array.isArray(data) ? data : data && Array.isArray(data.data) ? data.data : null;
-        inventoryPage = page;
-        inventoryLastPage = Math.max(1, Number(data && data.last_page) || 1);
-        renderItems(items);
-        byId('inventory-pagination').hidden = false;
-        byId('inventory-page-label').textContent = 'Страница ' + inventoryPage + ' из ' + inventoryLastPage;
-        byId('inventory-prev').disabled = inventoryPage <= 1;
-        byId('inventory-next').disabled = inventoryPage >= inventoryLastPage;
-        setStatus('inventory-status', 'Инвентарь загружен с idlearc.com.', 'success');
-      } catch (error) {
-        byId('inventory-pagination').hidden = true;
-        byId('inventory-content').className = 'empty';
-        byId('inventory-content').textContent = 'Не удалось загрузить инвентарь.';
-        setStatus('inventory-status', errorMessage(error), 'error');
-      } finally {
-        byId('inventory-refresh').disabled = false;
-      }
-    }
-
-    byId('inventory-refresh').addEventListener('click', () => loadInventory(inventoryPage));
-    byId('inventory-prev').addEventListener('click', () => loadInventory(Math.max(1, inventoryPage - 1)));
-    byId('inventory-next').addEventListener('click', () => loadInventory(inventoryPage + 1));
-
-    document.querySelectorAll('.nav-item').forEach((button) => {
-      button.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
-        button.classList.add('active');
-        document.querySelectorAll('.view').forEach((view) => { view.hidden = true; });
-        byId('view-' + button.dataset.view).hidden = false;
-        if (button.dataset.view === 'inventory' && authToken) loadInventory(inventoryPage);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
