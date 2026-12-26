@@ -106,13 +106,6 @@
     .connect-form label { display: block; margin-bottom: 8px; color: #d9e0ed; font-size: 13px; font-weight: 700; }
     .text-input { width: 100%; margin: 0 0 12px; padding: 12px 14px; color: var(--text); border: 1px solid #34425a; border-radius: 11px; background: #0d1420; }
     .text-input::placeholder { color: #687890; }
-    .console-form { display: grid; gap: 12px; }
-    .console-form label { color: #d9e0ed; font-size: 13px; font-weight: 700; }
-    .console-form input, .console-form select, .console-form textarea {
-      width: 100%; padding: 11px 13px; color: var(--text); border: 1px solid #34425a;
-      border-radius: 11px; background: #0d1420; font: inherit;
-    }
-    .console-form textarea { min-height: 130px; resize: vertical; font-family: ui-monospace, monospace; }
     .input-row { display: flex; gap: 10px; }
     .input-row input {
       min-width: 0; flex: 1; padding: 12px 14px; color: var(--text);
@@ -149,11 +142,6 @@
     .security .link-button { margin-top: 8px; }
     details.card { margin-top: 20px; padding: 18px 23px; }
     summary { cursor: pointer; font-weight: 800; }
-    pre {
-      max-height: 480px; overflow: auto; margin: 18px 0 0; padding: 15px;
-      color: #d7e0ef; background: #0b111c; border: 1px solid var(--line); border-radius: 12px;
-      font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
-    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 560px; }
     th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #26344a; font-size: 13px; vertical-align: top; }
@@ -174,11 +162,88 @@
       opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .grid-2, .grid-3, .card-grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .data-card { padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: rgba(11, 17, 28, .52); }
+    .data-card h3, .data-card h4 { margin-bottom: 10px; }
+    .data-card p:last-child { margin-bottom: 0; }
+    .kv { display: grid; gap: 8px; margin: 0; }
+    .kv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; border-bottom: 1px solid #26344a; }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-row dt { color: var(--muted); font-size: 12px; }
+    .kv-row dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .chip { display: inline-flex; align-items: center; width: fit-content; padding: 4px 8px; border: 1px solid #34425a; border-radius: 999px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .chip.good { color: var(--green); border-color: rgba(110, 231, 183, .3); background: rgba(110, 231, 183, .07); }
+    .chip.bad { color: var(--red); border-color: rgba(253, 164, 175, .3); background: rgba(253, 164, 175, .07); }
+    .chip.warn { color: var(--gold); border-color: rgba(243, 201, 105, .3); background: rgba(243, 201, 105, .07); }
+    .chip-row, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bar { position: relative; height: 9px; overflow: hidden; border-radius: 999px; background: #26344a; }
+    .bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple-2), var(--purple)); transition: width .25s ease; }
+    .bar.gold > i { background: linear-gradient(90deg, #b98522, var(--gold)); }
+    .bar.green > i { background: linear-gradient(90deg, #168a68, var(--green)); }
+    .bar.red > i { background: linear-gradient(90deg, #a83c55, var(--red)); }
+    .bar-label { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 5px; color: var(--muted); font-size: 12px; }
+    .item-card { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+    .item-card .item-title { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+    .item-card .item-meta { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .item-card .item-actions { margin-top: auto; }
+    .item-card button { width: 100%; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid #26344a; }
+    .list-row:last-child { border-bottom: 0; }
+    .list-row > div:first-child { min-width: 0; }
+    .list-row small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.45; }
+    .inventory-tools { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, .6fr) minmax(130px, .5fr); gap: 10px; margin: 16px 0; }
+    .inventory-tools input, .inventory-tools select { width: 100%; padding: 10px 12px; color: var(--text); border: 1px solid #34425a; border-radius: 10px; background: #0d1420; font: inherit; }
+    .forge-summary { margin: 16px 0; }
+    .forge-item { display: grid; gap: 13px; }
+    .forge-actions { display: grid; gap: 9px; }
+    .forge-action { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 1.5fr) auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11, 17, 28, .45); }
+    .forge-action .action-cost { color: var(--muted); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .forge-action .action-reason { margin-top: 5px; color: var(--red); font-size: 12px; line-height: 1.45; }
+    .forge-action .action-reason.good { color: var(--green); }
+    .battle-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: 18px; }
+    .battle-monster { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: radial-gradient(circle at 50% 0, rgba(167,139,250,.16), transparent 16rem), #0d1420; }
+    .battle-monster h2 { margin-bottom: 5px; }
+    .battle-hp { margin: 17px 0; }
+    .battle-monsters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 15px; }
+    .battle-monster-choice { padding: 12px; color: var(--text); text-align: left; border: 1px solid #34425a; border-radius: 12px; background: #172233; }
+    .battle-monster-choice.target { border-color: var(--purple); box-shadow: 0 0 0 1px rgba(167,139,250,.25); }
+    .battle-monster-choice:disabled { opacity: .45; }
+    .battle-stat { padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,17,28,.45); }
+    .battle-stat b { display: block; margin-top: 5px; font-size: 19px; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .live-indicator::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .live-indicator.on { color: var(--green); }
+    .live-indicator.on::before { background: var(--green); box-shadow: 0 0 12px rgba(110,231,183,.7); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(3, 7, 15, .8); backdrop-filter: blur(5px); }
+    .modal { width: min(680px, 100%); max-height: min(82vh, 800px); overflow: auto; padding: 23px; border: 1px solid #4b3d83; border-radius: 18px; background: #121925; box-shadow: var(--shadow); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 16px; }
+    .modal-head h2 { margin: 0; }
+    .modal-close { flex: 0 0 auto; padding: 7px 11px; }
+    .modal-body { display: grid; gap: 15px; }
+    .muted-small { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .structured-fields { display: grid; gap: 10px; }
+    .structured-group { padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11, 17, 28, .35); }
+    .structured-group h4 { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .structured-group .data-card { margin: 8px 0; }
+    .action-history { display: grid; gap: 4px; }
+    .action-history-row { align-items: flex-start; }
+    .section-title { margin: 22px 0 11px; }
+    .section-title:first-child { margin-top: 0; }
+    .resource-error { color: var(--red); }
+    .success-text { color: var(--green); }
+    .warning-text { color: var(--gold); }
+    .nowrap { white-space: nowrap; }
     @media (max-width: 1050px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .columns { grid-template-columns: 1fr; }
     }
     @media (max-width: 760px) {
+      .grid-2, .grid-3, .battle-hero { grid-template-columns: 1fr; }
+      .inventory-tools { grid-template-columns: 1fr; }
+      .forge-action { grid-template-columns: 1fr; }
       .app { display: block; }
       .sidebar { position: static; height: auto; padding: 18px; gap: 20px; border-right: 0; border-bottom: 1px solid var(--line); }
       .nav { display: flex; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 3px; }
@@ -213,7 +278,6 @@
         <button class="nav-item" data-resource="skills"><span class="nav-icon">✧</span>Навыки</button>
         <button class="nav-item" data-resource="stats"><span class="nav-icon">∑</span>Статистика</button>
         <button class="nav-item" data-view="forge"><span class="nav-icon">⚒</span>Кузница</button>
-        <button class="nav-item" data-view="console"><span class="nav-icon">⌘</span>API-консоль</button>
         <button class="nav-item" data-view="actions"><span class="nav-icon">✓</span>Действия</button>
       </nav>
       <div class="sidebar-foot"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Аккаунт не подключён</span><br><small>Данные запрашиваются у idlearc.com</small></div>
@@ -235,24 +299,25 @@
             <label for="password">Пароль</label>
             <input class="text-input" id="password" type="password" placeholder="Пароль от IdleArc" autocomplete="current-password">
             <button class="primary" id="login-button" type="submit">Войти через API</button>
-            <p class="hint">Запрос POST /api/login с вашими данными. Пароль не сохраняется.</p>
+            <p class="hint">Данные отправляются напрямую на сервер IdleArc. Пароль не сохраняется.</p>
           </form>
           <form class="connect-form" id="token-form">
             <label for="token">Или уже есть токен</label>
             <div class="input-row">
-              <input id="token" type="password" placeholder="Токен или JSON с полем token" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <input id="token" type="password" placeholder="Токен доступа" autocomplete="off" autocapitalize="off" spellcheck="false">
               <button class="secondary" id="token-button" type="submit">Войти по токену</button>
             </div>
-            <p class="hint">Токен передаётся только в заголовке Authorization и держится в памяти этой вкладки.</p>
+            <p class="hint">Токен сохраняется только в sessionStorage этой вкладки, чтобы восстановить сессию после обновления. Пароль не сохраняется.</p>
           </form>
           <div class="status" id="auth-status" role="status" aria-live="polite"></div>
+          <p class="hint">Чтение данных работает. Изменяющие игровые запросы временно отключены до проверки их контрактов на живом аккаунте.</p>
         </section>
 
         <section class="stats" aria-label="Данные аккаунта">
-          <div class="card stat"><div class="stat-label">Персонаж</div><div class="stat-value" id="stat-character">—</div><div class="stat-note">данные dashboard</div></div>
-          <div class="card stat"><div class="stat-label">Уровень</div><div class="stat-value" id="stat-level">—</div><div class="stat-note">данные dashboard</div></div>
-          <div class="card stat"><div class="stat-label">Мастерство</div><div class="stat-value" id="stat-ml">—</div><div class="stat-note">данные dashboard</div></div>
-          <div class="card stat"><div class="stat-label">Аркстоун</div><div class="stat-value gold" id="stat-arcstone">—</div><div class="stat-note">данные dashboard</div></div>
+          <div class="card stat"><div class="stat-label">Персонаж</div><div class="stat-value" id="stat-character">—</div><div class="stat-note">данные аккаунта</div></div>
+          <div class="card stat"><div class="stat-label">Уровень</div><div class="stat-value" id="stat-level">—</div><div class="stat-note">данные аккаунта</div></div>
+          <div class="card stat"><div class="stat-label">Мастерство</div><div class="stat-value" id="stat-ml">—</div><div class="stat-note">данные аккаунта</div></div>
+          <div class="card stat"><div class="stat-label">Аркстоун</div><div class="stat-value gold" id="stat-arcstone">—</div><div class="stat-note">данные аккаунта</div></div>
         </section>
 
         <div class="columns">
@@ -265,22 +330,27 @@
           </section>
           <aside class="card card-pad security">
             <h2>Безопасность</h2>
-            <p>Токен находится только в памяти этой вкладки. После перезагрузки страницы его нужно ввести заново.</p>
+            <p>Токен хранится только в sessionStorage этой вкладки и восстанавливается после обновления. При выходе он удаляется. Пароль не сохраняется.</p>
             <ul><li>Не присылайте токен в чат</li><li>Не сохраняйте его в коде</li><li>Проверяйте адрес idlearc.com</li></ul>
-            <button class="link-button" type="button" data-open-view="actions">Перейти к API-действиям</button>
+            <button class="link-button" type="button" data-open-view="actions">Открыть историю действий</button>
           </aside>
         </div>
-        <details class="card">
-          <summary>Полный ответ /api/dashboard</summary>
-          <pre id="dashboard-json"></pre>
-        </details>
       </section>
 
       <section class="view" id="view-inventory" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРЕДМЕТЫ</p><h1>Инвентарь</h1><p class="subtitle">Реальные данные из /api/items-page.</p></div><button class="secondary" id="inventory-refresh" type="button">Обновить</button></header>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРЕДМЕТЫ</p><h1>Инвентарь</h1><p class="subtitle">Предметы вашего инвентаря и надетое снаряжение.</p></div><button class="secondary" id="inventory-refresh" type="button">Обновить</button></header>
         <div class="status" id="inventory-status" role="status" aria-live="polite"></div>
-        <section class="card card-pad table-wrap" id="inventory-card">
+        <section class="card card-pad" id="inventory-card">
+          <div class="inventory-tools">
+            <input id="inventory-search" type="search" placeholder="Поиск по названию" autocomplete="off">
+            <select id="inventory-slot" aria-label="Фильтр по слоту"><option value="">Все слоты</option></select>
+            <select id="inventory-tier" aria-label="Фильтр по тиру"><option value="">Все тиры</option></select>
+          </div>
           <div class="empty" id="inventory-content">Подключите аккаунт, чтобы загрузить инвентарь.</div>
+        </section>
+        <section class="card card-pad" id="inventory-equipped-card" hidden>
+          <div class="section-head"><div><h2>Надетое снаряжение</h2><p>Данные dashboard. Снятие временно отключено до проверки write-контракта.</p></div></div>
+          <div class="card-grid" id="inventory-equipped"></div>
         </section>
         <div class="pagination" id="inventory-pagination" hidden>
           <button class="secondary" id="inventory-prev" type="button">Назад</button><span id="inventory-page-label"></span><button class="secondary" id="inventory-next" type="button">Вперёд</button>
@@ -290,54 +360,38 @@
       <section class="view" id="view-resource" hidden>
         <header class="topbar page-intro"><div><p class="eyebrow">РАЗДЕЛЫ ИГРЫ</p><h1 id="resource-title">Раздел</h1><p class="subtitle" id="resource-path"></p></div><button class="secondary" id="resource-refresh" type="button">Обновить</button></header>
         <div class="status" id="resource-status" role="status" aria-live="polite"></div>
-        <section class="card card-pad"><pre id="resource-json"></pre></section>
-      </section>
-
-      <section class="view" id="view-console" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРЯМОЙ ДОСТУП К API</p><h1>API-консоль</h1><p class="subtitle">Выполняйте запросы вашего аккаунта из этого проекта. Изменяющие методы требуют подтверждения.</p></div></header>
-        <section class="card card-pad">
-          <form class="console-form" id="console-form">
-            <label for="console-method">Метод</label>
-            <select id="console-method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
-            <label for="console-path">Путь API</label>
-            <input class="text-input" id="console-path" placeholder="/api/dashboard" autocomplete="off">
-            <label for="console-body">JSON body для изменяющего запроса</label>
-            <textarea id="console-body" placeholder="{}" spellcheck="false"></textarea>
-            <button class="primary" id="console-send" type="submit">Выполнить запрос</button>
-            <p class="hint">Разрешены только пути /api/.... Токен не попадает в URL и не сохраняется.</p>
-          </form>
-          <div class="status" id="console-status" role="status" aria-live="polite"></div>
-          <pre id="console-response"></pre>
-        </section>
+        <section class="card card-pad" id="resource-content"></section>
       </section>
 
       <section class="view" id="view-forge" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Снаряжение загружается из dashboard. Действия отправляются через API с вашим подтверждением.</p></div><button class="secondary" id="forge-refresh" type="button">Обновить</button></header>
+        <header class="topbar page-intro"><div><p class="eyebrow">ПРОКАЧКА</p><h1>Кузница</h1><p class="subtitle">Снаряжение, материалы и стоимость улучшения. Изменяющие действия временно отключены.</p></div><button class="secondary" id="forge-refresh" type="button">Обновить</button></header>
         <div class="status" id="forge-status" role="status" aria-live="polite"></div>
-        <section class="card card-pad table-wrap" id="forge-card">
+        <div class="forge-summary" id="forge-summary"></div>
+        <section class="card card-pad" id="forge-card">
           <div class="empty" id="forge-content">Подключите аккаунт, чтобы увидеть снаряжение.</div>
         </section>
-        <div id="forge-pagination" hidden></div>
       </section>
 
       <section class="view" id="view-actions" hidden>
-        <header class="topbar page-intro"><div><p class="eyebrow">API-ДЕЙСТВИЯ</p><h1>Действия</h1><p class="subtitle">Здесь отображаются результаты запросов вашего проекта к API IdleArc.</p></div></header>
+        <header class="topbar page-intro"><div><p class="eyebrow">ИСТОРИЯ</p><h1>Действия и обновления</h1><p class="subtitle">Здесь отображаются результаты обновлений вашего аккаунта.</p></div></header>
         <section class="card card-pad">
-          <h2>Выполнить действие</h2>
-          <p class="subtitle">Выберите раздел: предметы можно надеть, а снаряжение — улучшить в кузнице. Перед каждым запросом будет подтверждение.</p>
+          <h2>Открыть разделы</h2>
+          <p class="subtitle">Выберите инвентарь или кузницу. Изменяющие действия временно отключены до проверки их контрактов.</p>
           <div class="actions"><button class="primary" type="button" data-open-view="inventory">Открыть инвентарь</button><button class="secondary" type="button" data-open-view="forge">Открыть кузницу</button></div>
         </section>
-        <details class="card">
-          <summary>Журнал API-действий</summary>
-          <pre id="action-log">Здесь будут отображаться результаты API-действий.</pre>
-        </details>
+        <section class="card card-pad action-history-card">
+          <div class="section-head"><div><h2>История действий</h2><p>Обновления и результаты запросов в удобном виде.</p></div></div>
+          <div class="action-history" id="action-log"><p class="empty">Здесь появятся результаты действий.</p></div>
+        </section>
       </section>
 
-      <footer class="footer">Данные загружаются напрямую с idlearc.com · токен не сохраняется в хранилище браузера</footer>
+      <footer class="footer">Данные загружаются напрямую с idlearc.com · токен хранится только в sessionStorage этой вкладки</footer>
     </main>
   </div>
+  <div id="modal-root"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="forge-engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
