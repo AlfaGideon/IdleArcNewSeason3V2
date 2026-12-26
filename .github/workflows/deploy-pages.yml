@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check static interface
-        run: test -f prototype/index.html && test -f prototype/app.js
+        run: test -f prototype/index.html && test -f prototype/app.js && test -f prototype/forge-engine.js
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
