@@ -33,11 +33,12 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages
           path: ./prototype
-          retention-days: 1
+
+      - name: Allow artifact metadata to propagate
+        run: sleep 5
 
       - name: Deploy to GitHub Pages
         id: deployment
